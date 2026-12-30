@@ -3,19 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#1d1829">
+<meta name="theme-color" content="#1e1022">
 <title>For my love Sanjana (Ruchi)</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 
 <style>
 :root{
- --rose:#e58aa8;
- --rose-soft:#f3bfd0;
- --ink:#f6eef4;
- --muted:#cbbad0;
- --glass:rgba(28, 22, 42, .62);
- --glass-border:rgba(245, 214, 228, .22);
+ --gold:#ffd7a8;
+ --rose:#ff8fb1;
+ --rose-soft:#ffc9dc;
+ --ink:#fff4f8;
+ --muted:#dfc2d1;
+ --glass:rgba(36, 18, 38, .66);
+ --glass-border:rgba(255, 215, 168, .28);
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -23,14 +24,84 @@ body{
  font-family:'Poppins',sans-serif;
  color:var(--ink);
  background:
-  radial-gradient(circle at 20% 12%, rgba(229,138,168,.18), transparent 42%),
-  radial-gradient(circle at 82% 24%, rgba(122,148,214,.16), transparent 48%),
-  linear-gradient(160deg,#120f1c 0%,#1f1830 48%,#2b1d36 100%);
+  radial-gradient(circle at 18% 14%, rgba(255, 199, 138, .2), transparent 44%),
+  radial-gradient(circle at 84% 22%, rgba(255, 118, 164, .2), transparent 48%),
+  linear-gradient(160deg,#120915 0%,#261229 52%,#3d1b35 100%);
  min-height:100svh;
  overflow-x:hidden;
 }
 .script{font-family:'Dancing Script',cursive}
-.serif{font-family:'Playfair Display',serif}
+
+/* Preloader */
+#preloader{
+ position:fixed;
+ inset:0;
+ z-index:999;
+ display:grid;
+ place-items:center;
+ background:radial-gradient(circle at center,#2c142e,#120915);
+ transition:opacity .55s ease, visibility .55s ease;
+}
+#preloader.hide{opacity:0;visibility:hidden;pointer-events:none}
+.loader-wrap{text-align:center}
+.loader-ring{
+ width:56px;height:56px;
+ margin:0 auto 14px;
+ border-radius:50%;
+ border:3px solid rgba(255,215,168,.2);
+ border-top-color:var(--gold);
+ animation:spin 1s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Scroll progress */
+.progress{
+ position:fixed;
+ top:0;left:0;
+ height:3px;
+ width:0%;
+ z-index:50;
+ background:linear-gradient(90deg,var(--gold),var(--rose));
+ transition:width .15s linear;
+}
+
+/* Hanging fairy lights */
+.lights{
+ position:fixed;
+ top:0;left:0;right:0;
+ height:54px;
+ display:flex;
+ justify-content:space-around;
+ align-items:flex-start;
+ pointer-events:none;
+ z-index:12;
+ padding:0 8px;
+}
+.lights::before{
+ content:"";
+ position:absolute;
+ top:6px;left:0;right:0;height:2px;
+ background:linear-gradient(90deg,transparent,rgba(255,215,168,.45),transparent);
+}
+.bulb{
+ position:relative;
+ width:10px;height:14px;
+ margin-top:6px;
+ border-radius:50% 50% 45% 45%;
+ background:var(--gold);
+ box-shadow:0 4px 14px rgba(255,215,168,.85),0 0 24px rgba(255,143,177,.5);
+ animation:twinkle 2.4s ease-in-out infinite alternate;
+}
+.bulb:nth-child(2n){
+ background:var(--rose-soft);
+ box-shadow:0 4px 14px rgba(255,143,177,.9),0 0 24px rgba(255,215,168,.45);
+ animation-delay:.8s;
+}
+.bulb:nth-child(3n){animation-delay:1.5s}
+@keyframes twinkle{
+ from{opacity:.45;transform:translateY(0) scale(.92)}
+ to{opacity:1;transform:translateY(3px) scale(1.08)}
+}
 
 #fxCanvas{
  position:fixed;
@@ -43,7 +114,7 @@ body{
 
 section{
  min-height:100svh;
- padding:76px 20px;
+ padding:84px 20px 76px;
  display:flex;
  align-items:center;
  justify-content:center;
@@ -55,13 +126,16 @@ section{
 
 h1{
  font-size:clamp(44px,9vw,78px);
- color:var(--rose-soft);
- line-height:1.12;
- text-shadow:0 6px 28px rgba(229,138,168,.24);
+ background:linear-gradient(120deg,#ffe6c7,#ff9ec0);
+ -webkit-background-clip:text;
+ background-clip:text;
+ color:transparent;
+ line-height:1.14;
+ filter:drop-shadow(0 8px 24px rgba(255,143,177,.25));
 }
 h2{
  font-size:clamp(30px,6vw,44px);
- color:var(--rose-soft);
+ color:var(--gold);
  margin-bottom:18px;
 }
 p{
@@ -70,50 +144,64 @@ p{
  color:var(--ink);
 }
 
+.pill{
+ display:inline-flex;
+ align-items:center;
+ gap:8px;
+ padding:7px 16px;
+ border-radius:999px;
+ background:rgba(255,215,168,.12);
+ border:1px solid rgba(255,215,168,.32);
+ color:var(--gold);
+ font-size:12px;
+ font-weight:500;
+ margin-bottom:16px;
+}
+
 button{
  font-family:inherit;
  border:0;
  cursor:pointer;
  border-radius:999px;
- padding:14px 28px;
+ padding:14px 30px;
  font-size:14px;
  font-weight:500;
- transition:transform .28s ease, box-shadow .28s ease, background .28s ease;
+ transition:transform .28s ease, box-shadow .28s ease;
 }
 button:hover{transform:translateY(-2px)}
 .primary{
- background:linear-gradient(125deg,#c96488,#e59ab3);
- color:#180f18;
+ background:linear-gradient(125deg,#ff8fb1,#ffd7a8);
+ color:#230d1d;
  font-weight:600;
- box-shadow:0 10px 28px rgba(201,100,136,.35);
+ box-shadow:0 12px 30px rgba(255,143,177,.32);
 }
 
 .card{
  background:var(--glass);
- border:1px solid var(--glass-border);
- border-radius:28px;
- padding:clamp(24px,6vw,46px);
- box-shadow:0 24px 64px rgba(6,4,12,.55);
- backdrop-filter:blur(14px);
- -webkit-backdrop-filter:blur(14px);
+ border:1.5px solid var(--glass-border);
+ border-radius:42px;
+ padding:clamp(26px,6vw,48px);
+ box-shadow:0 24px 64px rgba(7,3,11,.55);
+ backdrop-filter:blur(16px);
+ -webkit-backdrop-filter:blur(16px);
 }
 
 .eyebrow{
  font-size:11px;
- letter-spacing:3.5px;
+ letter-spacing:3.2px;
  text-transform:uppercase;
  color:var(--muted);
 }
-.emoji{font-size:46px;margin-bottom:18px}
-.divider{margin:26px 0;color:rgba(243,191,208,.48);letter-spacing:4px}
+.emoji{font-size:46px;margin-bottom:14px}
+.divider{margin:24px 0;color:rgba(255,215,168,.55);letter-spacing:4px}
 
 .seal{
- width:146px;height:104px;
- margin:28px auto;
+ width:152px;height:108px;
+ margin:24px auto;
  position:relative;
- border-radius:14px;
- background:linear-gradient(155deg,rgba(235,168,191,.22),rgba(145,109,165,.22));
- border:1px solid rgba(243,191,208,.34);
+ border-radius:28px;
+ background:linear-gradient(155deg,rgba(255,215,168,.26),rgba(255,143,177,.28));
+ border:1.5px solid rgba(255,215,168,.48);
  display:grid;place-items:center;
  box-shadow:0 16px 38px rgba(0,0,0,.35);
  cursor:pointer;
@@ -122,25 +210,56 @@ button:hover{transform:translateY(-2px)}
  content:"";
  position:absolute;
  top:0;left:0;
- border-left:73px solid transparent;
- border-right:73px solid transparent;
- border-top:50px solid rgba(229,138,168,.38);
+ border-left:75px solid transparent;
+ border-right:75px solid transparent;
+ border-top:52px solid rgba(255,143,177,.34);
+ border-radius:24px 24px 0 0;
 }
 .seal span{font-size:32px;position:relative;z-index:2;transform:translateY(8px)}
 
-.letter{text-align:left}
-.letter p{margin:15px 0;color:rgba(246,238,244,.92)}
+.letter{
+ display:flex;
+ flex-direction:column;
+ gap:14px;
+ text-align:left;
+}
+.letter p{
+ margin:0;
+ padding:16px 22px;
+ border-radius:28px;
+ background:rgba(255,255,255,.06);
+ border:1px solid rgba(255,215,168,.18);
+ color:var(--ink);
+}
 .highlight{color:var(--rose-soft);font-weight:600}
+
+.tags{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:8px;
+ margin-top:16px;
+}
+.tags span{
+ padding:6px 14px;
+ border-radius:999px;
+ font-size:12px;
+ background:rgba(255,215,168,.1);
+ border:1px solid rgba(255,215,168,.25);
+ color:var(--gold);
+}
 
 .reveal{
  display:none;
- margin-top:26px;
- padding-top:22px;
- border-top:1px solid rgba(243,191,208,.2);
- animation:fadeIn .7s ease;
+ margin-top:24px;
+ padding:22px 24px;
+ border-radius:28px;
+ background:rgba(255,143,177,.12);
+ border:1px solid rgba(255,215,168,.35);
+ animation:fadeIn .65s ease;
 }
 @keyframes fadeIn{
- from{opacity:0;transform:translateY(14px)}
+ from{opacity:0;transform:translateY(12px)}
  to{opacity:1;transform:translateY(0)}
 }
 
@@ -149,7 +268,7 @@ button:hover{transform:translateY(-2px)}
  bottom:-40px;
  z-index:0;
  pointer-events:none;
- opacity:.5;
+ opacity:.65;
  animation:floatUp linear forwards;
 }
 @keyframes floatUp{
@@ -160,25 +279,26 @@ button:hover{transform:translateY(-2px)}
  position:fixed;
  right:18px;
  bottom:18px;
- z-index:20;
- width:48px;height:48px;
+ z-index:30;
+ width:52px;height:52px;
  padding:0;
  border-radius:50%;
  display:grid;place-items:center;
- background:rgba(32,25,48,.82);
- color:var(--rose-soft);
- border:1px solid rgba(243,191,208,.34);
- box-shadow:0 10px 26px rgba(0,0,0,.45);
+ font-size:20px;
+ background:rgba(36,18,38,.9);
+ color:var(--gold);
+ border:1.5px solid rgba(255,215,168,.45);
+ box-shadow:0 12px 28px rgba(0,0,0,.45);
  backdrop-filter:blur(10px);
 }
-.audio-btn.playing{animation:pulseGlow 2.6s ease-in-out infinite}
+.audio-btn.playing{animation:pulseGlow 2.4s ease-in-out infinite}
 @keyframes pulseGlow{
- 0%,100%{box-shadow:0 0 0 0 rgba(229,138,168,.38),0 10px 26px rgba(0,0,0,.45)}
- 50%{box-shadow:0 0 0 10px rgba(229,138,168,0),0 10px 26px rgba(0,0,0,.45)}
+ 0%,100%{box-shadow:0 0 0 0 rgba(255,215,168,.42),0 12px 28px rgba(0,0,0,.45)}
+ 50%{box-shadow:0 0 0 11px rgba(255,215,168,0),0 12px 28px rgba(0,0,0,.45)}
 }
 
 footer{
- padding:28px 16px 42px;
+ padding:28px 16px 44px;
  text-align:center;
  font-size:12px;
  color:var(--muted);
@@ -187,8 +307,9 @@ footer{
 }
 
 @media(max-width:480px){
- section{padding:62px 16px}
- .card{border-radius:22px}
+ section{padding:76px 16px 64px}
+ .card{border-radius:32px}
+ .letter p{border-radius:22px;padding:14px 18px}
  button:not(.audio-btn){width:100%;max-width:290px}
 }
 @media(prefers-reduced-motion:reduce){
@@ -198,19 +319,36 @@ footer{
 </head>
 <body>
 
+<div id="preloader" aria-hidden="true">
+ <div class="loader-wrap">
+  <div class="loader-ring"></div>
+  <div class="script" style="font-size:28px;color:#ffd7a8">For Sanjana (Ruchi)...</div>
+ </div>
+</div>
+
+<div class="progress" id="progressBar"></div>
+
+<div class="lights" aria-hidden="true">
+ <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+ <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+ <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+</div>
+
 <canvas id="fxCanvas" aria-hidden="true"></canvas>
-<audio id="bgAudio" loop preload="auto" playsinline></audio>
+
+<audio id="bgAudio" src="./kaun_tujhe_ringtone.mp3" loop preload="auto" playsinline></audio>
 
 <section>
  <div class="container">
+  <div class="pill">✨ <span id="yearLeft">Closing 2026</span></div>
   <div class="eyebrow">2026 FAREWELL · DECEMBER 30</div>
-  <div class="seal" onclick="goTo('apology')" title="Open"><span>🕯️</span></div>
+  <div class="seal" onclick="goTo('apology')" title="Open"><span>💌</span></div>
   <h1 class="script">Sanjana (Ruchi)...</h1>
   <p style="margin:20px auto;max-width:520px;color:var(--muted)">
    2026 khatam hone se pehle ek chhoti si baat kehni thi. Aaj main apni zindagi ke sabse lowest point par khada hoon, aur bina kisi bahane ke sirf sach bolna chahta hoon.
   </p>
   <button class="primary" onclick="goTo('apology')">Read My Note of my Heart</button>
-  <p class="script" style="margin-top:32px;font-size:24px;color:var(--rose-soft)">
+  <p class="script" style="margin-top:30px;font-size:25px;color:var(--gold)">
    Scroll down, please...
   </p>
  </div>
@@ -218,7 +356,7 @@ footer{
 
 <section id="apology">
  <div class="container card">
-  <div class="emoji">🥀</div>
+  <div class="emoji">🌷</div>
   <h2 class="script"> 2026 Khatam Hone se Pahle...</h2>
 
   <div class="letter">
@@ -237,7 +375,13 @@ footer{
    </p>
   </div>
 
-  <div class="divider">━━━━━━ ✦ ━━━━━━</div>
+  <div class="tags">
+   <span>Zero Excuses</span>
+   <span>Real Growth</span>
+   <span>No Pressure</span>
+  </div>
+
+  <div class="divider">━━━━━━ ♥ ━━━━━━</div>
 
   <h2 class="script">Ek Aakhri Chance dogi kya sona ?</h2>
   <p style="color:var(--muted)">
@@ -251,7 +395,7 @@ footer{
    <p>
     Tumhara faisla jo bhi ho, main uski poori izzat karunga. Par agar ek aakhri chance mila, toh trust me tumhe kabhi apne iss decision pe regrate hone dunga.
    </p>
-   <p class="script highlight" style="font-size:30px;margin-top:16px">
+   <p class="script highlight" style="font-size:30px;margin-top:14px">
     Bas ek baar aur... 2026 ke jaane se pehle.
    </p>
   </div>
@@ -259,13 +403,13 @@ footer{
 </section>
 
 <section>
- <div class="container">
-  <div class="emoji">🌙</div>
+ <div class="container card" style="max-width:600px">
+  <div class="emoji">💗</div>
   <h1 class="script">Sorry, Ruchi.</h1>
-  <p style="margin:20px auto;max-width:520px;color:var(--muted)">
+  <p style="margin:20px auto;max-width:500px;color:var(--muted)">
    Bas meri ek baat maan lo sona, apne dil ki suno agar thora sa v mere sath rahne ka man hai toh sath do bas itna sa request hai...
   </p>
-  <p class="script" style="font-size:26px;margin-top:26px;color:var(--rose-soft)">
+  <p class="script" style="font-size:28px;margin-top:22px;color:var(--gold)">
    Yours always, Rajnish
   </p>
  </div>
@@ -275,11 +419,31 @@ footer{
  2026 Farewell Apology · For Sanjana (Ruchi)
 </footer>
 
-<button class="audio-btn" id="audioBtn" type="button" aria-label="Toggle background music" title="Toggle music">♪</button>
+<button class="audio-btn" id="audioBtn" type="button" aria-label="Unmute background music" aria-pressed="false" title="Unmute / Mute music">🔇</button>
 
 <script>
-// Put your MP3/OGG/WAV file path or direct hosted URL here (e.g., "./farewell-bgm.mp3")
-const CUSTOM_AUDIO_SRC = "./kaun_tujhe_ringtone.mp3";
+// Preloader hide
+window.addEventListener('load', ()=>{
+ setTimeout(()=>document.getElementById('preloader').classList.add('hide'), 350);
+});
+
+// Subtle 2026 -> 2027 time-left label
+function updateLeft(){
+ const end = new Date('2027-01-01T00:00:00+05:30').getTime();
+ const diff = Math.max(0, end - Date.now());
+ const hrs = Math.floor(diff / 3600000);
+ const mins = Math.floor((diff % 3600000) / 60000);
+ document.getElementById('yearLeft').textContent = `${hrs}h ${mins}m left in 2026`;
+}
+updateLeft();
+setInterval(updateLeft, 30000);
+
+// Scroll progress
+const bar = document.getElementById('progressBar');
+window.addEventListener('scroll', ()=>{
+ const max = document.documentElement.scrollHeight - window.innerHeight;
+ bar.style.width = max > 0 ? (window.scrollY / max) * 100 + '%' : '0%';
+}, {passive:true});
 
 function goTo(id){
  document.getElementById(id).scrollIntoView({behavior:'smooth'});
@@ -290,24 +454,50 @@ function revealPromise(){
  el.scrollIntoView({behavior:'smooth',block:'center'});
 }
 
+// Manual-only audio toggle (no autoplay)
+const bgAudio = document.getElementById('bgAudio');
+const audioBtn = document.getElementById('audioBtn');
+bgAudio.volume = 0.75;
+
+audioBtn.addEventListener('click', async ()=>{
+ if(bgAudio.paused){
+  try{
+   await bgAudio.play();
+   audioBtn.textContent = '🔊';
+   audioBtn.classList.add('playing');
+   audioBtn.setAttribute('aria-pressed', 'true');
+   audioBtn.setAttribute('aria-label', 'Mute background music');
+  }catch(_){
+   audioBtn.textContent = '🔇';
+  }
+ }else{
+  bgAudio.pause();
+  audioBtn.textContent = '🔇';
+  audioBtn.classList.remove('playing');
+  audioBtn.setAttribute('aria-pressed', 'false');
+  audioBtn.setAttribute('aria-label', 'Unmute background music');
+ }
+});
+
+// Floating hearts, lights & snow
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const symbols = ['✦','❄️','🤍','🌙','✨'];
+const symbols = ['💖','❄️','✨','🏮','🤍'];
 if(!reducedMotion){
  setInterval(()=>{
   const h=document.createElement('div');
   h.className='floating';
   h.textContent=symbols[Math.floor(Math.random()*symbols.length)];
   h.style.left=Math.random()*100+'vw';
-  h.style.fontSize=(13+Math.random()*14)+'px';
+  h.style.fontSize=(13+Math.random()*15)+'px';
   h.style.animationDuration=(8+Math.random()*6)+'s';
   document.body.appendChild(h);
   setTimeout(()=>h.remove(),15000);
- }, 1100);
+ }, 950);
 }
 
 const canvas = document.getElementById('fxCanvas');
 const ctx = canvas.getContext('2d');
-let flakes = [], stars = [], bursts = [];
+let flakes = [], stars = [], bokeh = [], bursts = [];
 function resize(){
  canvas.width = window.innerWidth;
  canvas.height = window.innerHeight;
@@ -315,184 +505,107 @@ function resize(){
 resize();
 window.addEventListener('resize', resize);
 
-for(let i=0;i<55;i++){
+for(let i=0;i<60;i++){
  stars.push({
   x:Math.random()*canvas.width,
-  y:Math.random()*canvas.height*0.65,
-  r:Math.random()*1.6+0.4,
+  y:Math.random()*canvas.height*0.72,
+  r:Math.random()*1.8+0.4,
   a:Math.random(),
-  s:Math.random()*0.02+0.006
+  s:Math.random()*0.025+0.008
  });
 }
-for(let i=0;i<70;i++){
+for(let i=0;i<18;i++){
+ bokeh.push({
+  x:Math.random()*canvas.width,
+  y:Math.random()*canvas.height,
+  r:Math.random()*38+16,
+  vy:-(Math.random()*0.25+0.08),
+  color: i % 2 === 0 ? '255,215,168' : '255,143,177',
+  o:Math.random()*0.11+0.04
+ });
+}
+for(let i=0;i<75;i++){
  flakes.push({
   x:Math.random()*canvas.width,
   y:Math.random()*canvas.height,
-  r:Math.random()*2.8+1,
-  vy:Math.random()*0.9+0.35,
-  vx:(Math.random()-0.5)*0.45,
-  o:Math.random()*0.55+0.2
+  r:Math.random()*2.8+0.9,
+  vy:Math.random()*0.95+0.35,
+  vx:(Math.random()-0.5)*0.5,
+  o:Math.random()*0.65+0.25
  });
+}
+
+function drawHeart(x,y,size,alpha){
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.scale(size,size);
+ ctx.fillStyle = `rgba(255,143,177,${alpha})`;
+ ctx.beginPath();
+ ctx.moveTo(0,0.35);
+ ctx.bezierCurveTo(-0.5,-0.15,-0.95,0.45,0,1.1);
+ ctx.bezierCurveTo(0.95,0.45,0.5,-0.15,0,0.35);
+ ctx.fill();
+ ctx.restore();
 }
 
 window.addEventListener('pointerdown', (e)=>{
  if(reducedMotion) return;
- for(let i=0;i<10;i++){
-  const ang = (Math.PI*2*i)/10 + Math.random()*0.3;
-  const spd = 1.2 + Math.random()*2.4;
+ for(let i=0;i<12;i++){
+  const ang = (Math.PI*2*i)/12 + Math.random()*0.3;
+  const spd = 1.3 + Math.random()*2.6;
   bursts.push({
    x:e.clientX, y:e.clientY,
    vx:Math.cos(ang)*spd, vy:Math.sin(ang)*spd,
-   life:1
+   life:1, heart: i % 3 === 0
   });
  }
 });
 
 function tick(){
  ctx.clearRect(0,0,canvas.width,canvas.height);
+ for(const b of bokeh){
+  b.y += b.vy;
+  if(b.y < -b.r*2) b.y = canvas.height + b.r*2;
+  const g = ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r);
+  g.addColorStop(0,`rgba(${b.color},${b.o})`);
+  g.addColorStop(1,`rgba(${b.color},0)`);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+  ctx.fill();
+ }
  for(const s of stars){
   s.a += s.s;
-  ctx.fillStyle = `rgba(246,238,244,${0.25 + 0.5*Math.abs(Math.sin(s.a))})`;
+  ctx.fillStyle = `rgba(255,230,199,${0.2 + 0.65*Math.abs(Math.sin(s.a))})`;
   ctx.beginPath();
   ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
   ctx.fill();
  }
  for(const f of flakes){
   f.y += f.vy;
-  f.x += f.vx + Math.sin(f.y*0.01)*0.25;
+  f.x += f.vx + Math.sin(f.y*0.012)*0.3;
   if(f.y > canvas.height){ f.y = -8; f.x = Math.random()*canvas.width; }
-  ctx.fillStyle = `rgba(243,191,208,${f.o})`;
+  ctx.fillStyle = `rgba(255,244,248,${f.o})`;
   ctx.beginPath();
   ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
   ctx.fill();
  }
  for(let i=bursts.length-1;i>=0;i--){
   const b = bursts[i];
-  b.x += b.vx; b.y += b.vy; b.life -= 0.03;
+  b.x += b.vx; b.y += b.vy; b.life -= 0.028;
   if(b.life <= 0){ bursts.splice(i,1); continue; }
-  ctx.fillStyle = `rgba(243,191,208,${b.life})`;
-  ctx.beginPath();
-  ctx.arc(b.x,b.y,2.2,0,Math.PI*2);
-  ctx.fill();
+  if(b.heart){
+   drawHeart(b.x, b.y - 4, 7*b.life + 2, b.life);
+  }else{
+   ctx.fillStyle = `rgba(255,215,168,${b.life})`;
+   ctx.beginPath();
+   ctx.arc(b.x,b.y,2.4,0,Math.PI*2);
+   ctx.fill();
+  }
  }
  requestAnimationFrame(tick);
 }
 if(!reducedMotion) tick();
-
-// Custom audio first (with fallback to Web Audio ambient score)
-const bgAudio = document.getElementById('bgAudio');
-const audioBtn = document.getElementById('audioBtn');
-let audioCtx = null, masterGain = null, musicTimer = null, muted = false, useCustom = false;
-const notes = [261.63, 329.63, 392.00, 493.88, 440.00, 392.00, 329.63, 293.66];
-let step = 0;
-
-if(CUSTOM_AUDIO_SRC){
- bgAudio.src = CUSTOM_AUDIO_SRC;
- bgAudio.volume = 0.7;
- bgAudio.addEventListener('canplay', ()=>{ useCustom = true; }, {once:true});
- bgAudio.addEventListener('error', ()=>{ useCustom = false; });
-}
-
-function playChordNote(){
- if(!audioCtx || muted || useCustom) return;
- const now = audioCtx.currentTime;
- const freq = notes[step % notes.length];
- step++;
- const osc = audioCtx.createOscillator();
- const gain = audioCtx.createGain();
- osc.type = 'sine';
- osc.frequency.setValueAtTime(freq, now);
- gain.gain.setValueAtTime(0.0001, now);
- gain.gain.exponentialRampToValueAtTime(0.06, now + 0.35);
- gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
- osc.connect(gain);
- gain.connect(masterGain);
- osc.start(now);
- osc.stop(now + 3.5);
-}
-
-function startFallbackSynth(){
- if(!audioCtx){
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if(!AC) return;
-  audioCtx = new AC();
-  masterGain = audioCtx.createGain();
-  masterGain.gain.value = muted ? 0 : 0.55;
-  masterGain.connect(audioCtx.destination);
- }
- if(audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
- if(!musicTimer){
-  playChordNote();
-  musicTimer = setInterval(playChordNote, 1850);
- }
-}
-
-async function startAudio(){
- muted = false;
- if(CUSTOM_AUDIO_SRC){
-  try{
-   await bgAudio.play();
-   useCustom = true;
-   audioBtn.classList.add('playing');
-   audioBtn.textContent = '♪';
-   return;
-  }catch(_){
-   // Wait for gesture unlock if autoplay blocked, or fallback if broken
-  }
- }
- startFallbackSynth();
- audioBtn.classList.add('playing');
- audioBtn.textContent = '♪';
-}
-
-function toggleAudio(){
- if(useCustom || (CUSTOM_AUDIO_SRC && !bgAudio.error)){
-  if(bgAudio.paused){
-   muted = false;
-   bgAudio.play().catch(()=>{});
-   audioBtn.classList.add('playing');
-   audioBtn.textContent = '♪';
-  }else{
-   muted = true;
-   bgAudio.pause();
-   audioBtn.classList.remove('playing');
-   audioBtn.textContent = '🔇';
-  }
-  return;
- }
- if(!audioCtx || audioCtx.state === 'suspended'){
-  startAudio();
-  return;
- }
- muted = !muted;
- masterGain.gain.setTargetAtTime(muted ? 0 : 0.55, audioCtx.currentTime, 0.08);
- audioBtn.classList.toggle('playing', !muted);
- audioBtn.textContent = muted ? '🔇' : '♪';
-}
-
-audioBtn.addEventListener('click', toggleAudio);
-window.addEventListener('load', ()=>{
- startAudio();
- const unlock = async ()=>{
-  if(CUSTOM_AUDIO_SRC){
-   try{
-    await bgAudio.play();
-    useCustom = true;
-    if(musicTimer){ clearInterval(musicTimer); musicTimer = null; }
-    audioBtn.classList.add('playing');
-    audioBtn.textContent = '♪';
-   }catch(_){
-    startFallbackSynth();
-   }
-  }else if(audioCtx && audioCtx.state === 'suspended'){
-   audioCtx.resume().catch(()=>{});
-  }
-  window.removeEventListener('pointerdown', unlock);
-  window.removeEventListener('keydown', unlock);
- };
- window.addEventListener('pointerdown', unlock, {once:true});
- window.addEventListener('keydown', unlock, {once:true});
-});
 </script>
 </body>
 </html>
