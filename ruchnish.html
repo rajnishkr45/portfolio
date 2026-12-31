@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ek khubsurat story</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #131521;
+      --bg-mid: #281d2a;
+      --bg-dusk: #4d2c2e;
+      --surface: rgba(255, 246, 238, 0.065);
+      --border: rgba(240, 164, 122, 0.24);
+      --ink: #fff6ee;
+      --muted: #dfc8bd;
+      --copper: #f0a47a;
+      --terracotta: #e3785c;
+      --moon: #ffe4c4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 85% 52% at 50% 0%, rgba(240, 164, 122, 0.2), transparent 64%),
+        radial-gradient(circle at 86% 26%, rgba(227, 120, 92, 0.17), transparent 46%),
+        radial-gradient(circle at 14% 78%, rgba(255, 228, 196, 0.11), transparent 50%),
+        linear-gradient(165deg, var(--bg-deep) 0%, var(--bg-mid) 54%, var(--bg-dusk) 100%);
+      overflow-x: hidden;
+      line-height: 2.05;
+      letter-spacing: 0.015em;
+    }
+
+    /* Preloader */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at center, #281d2a, #0c0d16);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #preloader.hide {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .loader-ring {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 3px solid rgba(240, 164, 122, 0.2);
+      border-top-color: var(--copper);
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Scroll progress */
+    #progressBar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      z-index: 120;
+      background: linear-gradient(90deg, var(--terracotta), var(--copper), var(--moon));
+      box-shadow: 0 0 14px rgba(240, 164, 122, 0.68);
+    }
+
+    /* Top fairy lights */
+    .lights {
+      position: fixed;
+      top: 0;
+      left: -4%;
+      width: 108%;
+      height: 54px;
+      z-index: 20;
+      pointer-events: none;
+      display: flex;
+      justify-content: space-around;
+      border-bottom: 1px solid rgba(240, 164, 122, 0.22);
+      border-radius: 0 0 50% 50%;
+    }
+
+    .bulb {
+      width: 10px;
+      height: 15px;
+      margin-top: 20px;
+      border-radius: 50% 50% 45% 45%;
+      background: var(--c, var(--copper));
+      box-shadow: 0 0 15px var(--c, var(--copper));
+      animation: glow 2.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+      0% { opacity: 0.35; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.14); }
+    }
+
+    /* Canvas FX */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Floating DOM symbols */
+    .floating {
+      position: fixed;
+      bottom: -40px;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0;
+      animation: floatUp linear forwards;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.85; }
+      85% { opacity: 0.65; }
+      100% { transform: translateY(-112vh) translateX(28px) rotate(18deg); opacity: 0; }
+    }
+
+    /* Mute / Unmute button only */
+    #audioBtn {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 40;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 1px solid rgba(240, 164, 122, 0.48);
+      background: rgba(19, 21, 33, 0.92);
+      color: var(--moon);
+      font-size: 1.25rem;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(10px);
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    #audioBtn.playing {
+      box-shadow: 0 0 0 5px rgba(227, 120, 92, 0.25), 0 12px 30px rgba(0, 0, 0, 0.48);
+    }
+
+    #audioBtn:active { transform: scale(0.94); }
+
+    .container {
+      position: relative;
+      z-index: 5;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 96px 26px 140px;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 58px 34px 54px;
+      border-radius: 32px;
+      background: linear-gradient(155deg, rgba(240, 164, 122, 0.09), var(--surface) 58%, rgba(227, 120, 92, 0.06));
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.38);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--moon);
+      background: rgba(240, 164, 122, 0.14);
+      border: 1px solid rgba(240, 164, 122, 0.34);
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .year-left {
+      font-size: 0.85rem;
+      color: var(--copper);
+      margin-bottom: 18px;
+      letter-spacing: 0.06em;
+    }
+
+    .hero h1 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: clamp(2.7rem, 6.5vw, 4.2rem);
+      line-height: 1.14;
+      background: linear-gradient(90deg, #fff6ee, var(--moon), var(--copper), var(--terracotta));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 22px;
+    }
+
+    .hero p {
+      max-width: 58ch;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    /* Top-to-down timeline with glowing dots */
+    .timeline {
+      position: relative;
+      margin-top: 56px;
+      padding-left: 42px;
+      border-left: 2px solid rgba(240, 164, 122, 0.36);
+      display: grid;
+      gap: 32px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: -2px;
+      top: 0;
+      width: 2px;
+      height: 100%;
+      background: linear-gradient(180deg, var(--moon), var(--terracotta), rgba(240, 164, 122, 0.25));
+      box-shadow: 0 0 14px rgba(240, 164, 122, 0.42);
+    }
+
+    .card {
+      position: relative;
+      padding: 34px 36px;
+      border-radius: 26px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s ease, transform 0.7s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      left: -50px;
+      top: 38px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--moon);
+      box-shadow: 0 0 0 6px rgba(227, 120, 92, 0.22), 0 0 18px var(--copper);
+    }
+
+    .card.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card:hover {
+      border-color: rgba(240, 164, 122, 0.54);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+    }
+
+    .card .num {
+      font-size: 0.76rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--copper);
+      font-weight: 700;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .card h2 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.62rem;
+      font-weight: 600;
+      line-height: 1.25;
+      color: #fff;
+      margin-bottom: 14px;
+    }
+
+    .card p {
+      max-width: 60ch;
+      color: var(--muted);
+      font-size: 1.02rem;
+    }
+
+    /* Clear Last-Chance Heading Section */
+    .last-chance {
+      margin-top: 60px;
+      padding: 54px 38px;
+      border-radius: 32px;
+      text-align: center;
+      background: linear-gradient(155deg, rgba(227, 120, 92, 0.16), rgba(240, 164, 122, 0.08) 52%, rgba(255, 228, 196, 0.14));
+      border: 1px solid rgba(240, 164, 122, 0.38);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42);
+    }
+
+    .last-chance h2 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(2.2rem, 5.2vw, 3.35rem);
+      font-weight: 700;
+      line-height: 1.18;
+      color: var(--moon);
+      margin-bottom: 26px;
+    }
+
+    .last-chance p {
+      max-width: 58ch;
+      margin: 0 auto 22px;
+      color: var(--ink);
+      font-size: 1.04rem;
+    }
+
+    #promiseBox {
+      display: none;
+      margin: 24px auto;
+      padding: 20px 24px;
+      max-width: 54ch;
+      border-radius: 20px;
+      background: rgba(19, 21, 33, 0.68);
+      border: 1px solid rgba(240, 164, 122, 0.38);
+      color: var(--copper);
+    }
+
+    .love-bold {
+      margin-top: 30px;
+      font-size: 1.52rem;
+      color: var(--copper);
+      letter-spacing: 0.04em;
+    }
+
+    .signature {
+      margin-top: 16px;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-size: 1.72rem;
+      line-height: 1.4;
+      color: #fff;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 56px;
+      font-size: 0.88rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    @media (max-width: 600px) {
+      .container { padding: 86px 18px 132px; }
+      .hero, .card, .last-chance { padding-left: 22px; padding-right: 22px; }
+      .timeline { padding-left: 30px; gap: 26px; }
+      .card::before { left: -38px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="preloader" aria-hidden="true">
+    <div class="loader-ring"></div>
+  </div>
+
+  <div id="progressBar"></div>
+  <div class="lights" id="lights" aria-hidden="true"></div>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <audio id="bgAudio" src="./chale_aana_ringtone.mp3" loop preload="metadata"></audio>
+  <button id="audioBtn" type="button" aria-label="Unmute background music" aria-pressed="false">🔇</button>
+
+  <main class="container">
+    <header class="hero" id="top">
+      <div class="tag">31 December 2026 • Meri Ruchi</div>
+      <div class="year-left" id="yearLeft"></div>
+      <h1>Ek Auto Se Shuru Kahani</h1>
+      <p>
+        Ruchi, aaj 2026 ka aakhri din hai aur dil bahut bhaari bhaari sa hai... Tumhare bina ab jiwan soona soona sa lagta hai. Tumse ab jayda baaten nhi ho pati hai, Lakin wo v kya din the jab hum pahli baar us auto me mile the, uss auto se leke jiwan k har sukh dukh me humdono jo waqt saath bitaya woh aaj bhi mere 7 minutes hai.
+      </p>
+    </header>
+
+    <section class="timeline" id="story" aria-label="Memories">
+      <article class="card">
+        <div class="num">01 • Auto Ride</div>
+        <h2>Humari Pehli Mulaqat</h2>
+        <p>
+          Ek aam si auto ride ne meri poori duniya badal di thi. Sona, tumhe pehli baar auto me dekha tha baklol k trh piche ja k baith rahi thi, Tumhare uss nadan si harkat ne mujhe soch me daal diya tha. Tab laga nahi tha ki ek chhota sa safar meri sabse gehri yaad ban jayega. Bakiyon ki trh mai jaan bujh k plan kar k kuch nhi kiya bhagwaan ka milaya jori tha humdono ka.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="num">02 • Evening Walks with Ice cream</div>
+        <h2>Bina Manzil Ka Safar</h2>
+        <p>
+          Shaam ko clg se aane waqt bina kisi plan ke lambi walks, sadak ke kinaare khamoshi, aur ice-cream k sath chalte-chalte beet jaane wale woh ghante—sabse sukoon bhara waqt tha. Tumhare saath bina kisi dar ke mirzapur se station tak aana har roz ka routine sa ban gya tha kitna mast time tha wo humdono ka.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="num">03 • Holi Special </div>
+        <h2>Nasheri Bhangeri Ruchi</h2>
+        <p>
+          Holi ka wo fest jab hum aur tum sath the uss din tum pata nahi kaha se bhang wala lassi pi li thi aur baar baar humko chher rahi thi aur bol rahi thi happy Holi. Wo tumhara nagin dance karna aur bhari clg me mere godi me aa ke baith jana sab yaad hai kisi granth ke trh.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="num">04 • Late Night Talk</div>
+        <h2>Har Roz Ki Baatein</h2>
+        <p>
+          Subah ke chhote updates se le kar, din ke random kisse, aur raat ke 2-2 baje tak chalne waali phone calls wo sab meri daily life ka sabse apna hissa ban chuki thi. Tumhare bina ab din ka shor bhi ajeeb lagta hai aur raat ka sannata aur zyada mehsoos hota hai.
+        </p>
+      </article>
+      
+      <article class="card">
+        <div class="num">05 • Very special part of life</div>
+        <h2>Tumhara wife wala treatment</h2>
+        <p>
+          Mujhe wo din ka ek ek pal yaad hai jab tum mere ghar aayi thi hum tumse bahut naraz the, lakin mera exam v tha tab tum mere liye khana bnayi thi hum dono sath me khana khaye the ek hee thali me. Ek baar hum itne hurt hue ki khana pina chhor diye the tab tum aayi thi aur mere mooh me humko khana khilayi thi wo sab kisi sapne se kam nhi hai mere liye. Aur ha wo sab v karna jo hum yaha nhi likh sakte...
+        </p>
+      </article>
+   
+      <article class="card">
+        <div class="num">06 • Sad part of life</div>
+        <h2>Tumhara kisi 3rd se baat karna </h2>
+        <p>
+         Mere liye ye kisi drawne sapne se kam nhi tha jab pahli baar pata chala ki tum kisi aur se baat karti ho aur tumhare man me uske liye feelings hai. Uss din mai sabse jayda hurt hua tha kyo ki jispe humko itna trust tha itna pyar karte the hum jis se wo kisi aur se pyar karne lagi thi. Hnn mana ki mai utna jayda time nhi de pa rha tha lakin thora sabar rakhna toh banta tha n ji...
+        </p>
+      </article>
+   
+      <article class="card">
+        <div class="num">07 • The sepration</div>
+        <h2>Humdono ka ab sath na hona</h2>
+        <p>
+         Mere liye ye mout ke brabar hee hai. Kabhi mere life me har roz tumhara awaj gunjta tha subah so k uthne se le kar raat k sone tak har waqt tum hee tum hua karti thi. Lakin aaj tumhare dil me koi aur hai aur tum humse baat tak nhi karti ho kasam se bahut bura lagta hai. Hnn mujhe apni galti ka ehassas hai aur mai ab badalna chata hu bas tumhare decision pe hai sab.
+        </p>
+      </article>
+
+    </section>
+
+    <section class="last-chance" id="promise" aria-labelledby="lastChanceHeading">
+      <h2 id="lastChanceHeading">Dubara sath aane ka aakhri Mouka dogi sona ?</h2>
+      <p>
+        Sanjana meri jaan, mere gusse, meri nadani aur meri beboofi ne tumhe bahut dukh diya hai, Jisko bas sorry bol ke theek nhi kiya ja sakta hai. Aaj 2026 ke aakhri din main poore dil se bas ek aakhri mouka maang raha hu itna waqt, care, aur pyaar mai dunga ki tumhe kabhi mere sath hone ka regrate feel nhi hoga.
+      </p>
+      <p>
+        Main jaanta hoon aaj halat aasan nahi hain, par agar thodi si bhi gunjaish ho (1% v) toh bas ek aakhri chance dekar dekho—apni galtiyon ko sudharne ka ek mouka do, ek naye, zyada samajhdar aur zimmedar Rajnish ke roop mein wapas aane ka mouka do, mai tumhari zindagi ko itna khoobsurat bana dunga ki tum soch v nhi sakti, Mera bas hath thaam lo sona...
+      </p>
+      <div id="promiseBox">
+        Wada hai tumse Ruchi: ab har baat mein patience, respect, aur sukoon hoga.
+      </div>
+      <p class="love-bold">💖🤗 <strong>I love you</strong>, Meri Ruchi 💖🤗.</p>
+      <p class="signature">— Tumhara Rajnish</p>
+    </section>
+
+    <footer>2026 ko alvida • Sanjana </footer>
+  </main>
+
+  <script>
+    // Fairy lights
+    const lights = document.getElementById('lights');
+    const bulbColors = ['#ffe4c4', '#f0a47a', '#e3785c', '#ffd3b6', '#f7b89c'];
+    for (let i = 0; i < 22; i++) {
+      const b = document.createElement('span');
+      b.className = 'bulb';
+      b.style.setProperty('--c', bulbColors[i % bulbColors.length]);
+      b.style.animationDelay = `${(i * 0.16).toFixed(2)}s`;
+      lights.appendChild(b);
+    }
+
+    // Preloader hide
+    window.addEventListener('load', () => {
+      setTimeout(() => document.getElementById('preloader').classList.add('hide'), 350);
+    });
+
+    // Subtle 2026 -> 2027 time-left label
+    function updateLeft() {
+      const end = new Date('2027-01-01T00:00:00+05:30').getTime();
+      const diff = Math.max(0, end - Date.now());
+      const hrs = Math.floor(diff / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      document.getElementById('yearLeft').textContent = `${hrs}h ${mins}m left in 2026`;
+    }
+    updateLeft();
+    setInterval(updateLeft, 30000);
+
+    // Scroll progress
+    const bar = document.getElementById('progressBar');
+    window.addEventListener('scroll', () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = max > 0 ? (window.scrollY / max) * 100 + '%' : '0%';
+    }, { passive: true });
+
+    // Card reveal
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add('show');
+        });
+      },
+      { threshold: 0.12 }
+    );
+    document.querySelectorAll('.card').forEach((el) => observer.observe(el));
+
+    function goTo(id) {
+      document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+    }
+    function revealPromise() {
+      const el = document.getElementById('promiseBox');
+      el.style.display = 'block';
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // Manual-only audio toggle (no autoplay)
+    const bgAudio = document.getElementById('bgAudio');
+    const audioBtn = document.getElementById('audioBtn');
+    bgAudio.volume = 0.75;
+
+    audioBtn.addEventListener('click', async () => {
+      if (bgAudio.paused) {
+        try {
+          await bgAudio.play();
+          audioBtn.textContent = '🔊';
+          audioBtn.classList.add('playing');
+          audioBtn.setAttribute('aria-pressed', 'true');
+          audioBtn.setAttribute('aria-label', 'Mute background music');
+        } catch (_) {
+          audioBtn.textContent = '🔇';
+        }
+      } else {
+        bgAudio.pause();
+        audioBtn.textContent = '🔇';
+        audioBtn.classList.remove('playing');
+        audioBtn.setAttribute('aria-pressed', 'false');
+        audioBtn.setAttribute('aria-label', 'Unmute background music');
+      }
+    });
+
+    // Floating hearts, lights & snow
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const symbols = ['💖', '❄️', '✨', '🏮', '🤍'];
+    if (!reducedMotion) {
+      setInterval(() => {
+        const h = document.createElement('div');
+        h.className = 'floating';
+        h.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        h.style.left = Math.random() * 100 + 'vw';
+        h.style.fontSize = (13 + Math.random() * 15) + 'px';
+        h.style.animationDuration = (8 + Math.random() * 6) + 's';
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 15000);
+      }, 950);
+    }
+
+    const canvas = document.getElementById('fxCanvas');
+    const ctx = canvas.getContext('2d');
+    let flakes = [], stars = [], bokeh = [], bursts = [];
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    for (let i = 0; i < 60; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height * 0.72,
+        r: Math.random() * 1.8 + 0.4,
+        a: Math.random(),
+        s: Math.random() * 0.025 + 0.008
+      });
+    }
+    for (let i = 0; i < 18; i++) {
+      bokeh.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 38 + 16,
+        vy: -(Math.random() * 0.25 + 0.08),
+        color: i % 2 === 0 ? '240,164,122' : '227,120,92',
+        o: Math.random() * 0.11 + 0.04
+      });
+    }
+    for (let i = 0; i < 75; i++) {
+      flakes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.8 + 0.9,
+        vy: Math.random() * 0.95 + 0.35,
+        vx: (Math.random() - 0.5) * 0.5,
+        o: Math.random() * 0.65 + 0.25
+      });
+    }
+
+    function drawHeart(x, y, size, color, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(size, size);
+      ctx.fillStyle = `rgba(${color},${alpha})`;
+      ctx.beginPath();
+      ctx.moveTo(0, 0.35);
+      ctx.bezierCurveTo(-0.5, -0.15, -0.95, 0.45, 0, 1.1);
+      ctx.bezierCurveTo(0.95, 0.45, 0.5, -0.15, 0, 0.35);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    window.addEventListener('pointerdown', (e) => {
+      if (reducedMotion) return;
+      for (let i = 0; i < 12; i++) {
+        const ang = (Math.PI * 2 * i) / 12 + Math.random() * 0.3;
+        const spd = 1.3 + Math.random() * 2.6;
+        bursts.push({
+          x: e.clientX, y: e.clientY,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+          life: 1, heart: i % 3 === 0
+        });
+      }
+    });
+
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const b of bokeh) {
+        b.y += b.vy;
+        if (b.y < -b.r * 2) b.y = canvas.height + b.r * 2;
+        const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+        g.addColorStop(0, `rgba(${b.color},${b.o})`);
+        g.addColorStop(1, `rgba(${b.color},0)`);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (const s of stars) {
+        s.a += s.s;
+        ctx.fillStyle = `rgba(255,228,196,${0.2 + 0.65 * Math.abs(Math.sin(s.a))})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (const f of flakes) {
+        f.y += f.vy;
+        f.x += f.vx + Math.sin(f.y * 0.012) * 0.3;
+        if (f.y > canvas.height) { f.y = -8; f.x = Math.random() * canvas.width; }
+        ctx.fillStyle = `rgba(255,246,238,${f.o})`;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const b = bursts[i];
+        b.x += b.vx; b.y += b.vy; b.life -= 0.028;
+        if (b.life <= 0) { bursts.splice(i, 1); continue; }
+        if (b.heart) {
+          drawHeart(b.x, b.y - 4, 7 * b.life + 2, '240,164,122', b.life);
+        } else {
+          ctx.fillStyle = `rgba(255,228,196,${b.life})`;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    if (!reducedMotion) tick();
+  </script>
+</body>
+</html>
